@@ -95,6 +95,7 @@ module top(
 
     screen screen_inst(
         .clk(clk),
+        .borderColor (color),
         .tmds_clk_p(tmds_clk_p),
         .tmds_clk_n(tmds_clk_n),
         .tmds_d_p(tmds_data_p),

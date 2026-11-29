@@ -9,6 +9,7 @@ module pattern (
     input  wire [9:0] x,
     input  wire [9:0] y,
     input  wire       visible,
+    input  wire [23:0] borderColor,
     output wire [7:0] red,
     output wire [7:0] green,
     output wire [7:0] blue
@@ -61,7 +62,7 @@ module pattern (
     // One color for each place, the first test that matches wins.
     wire [23:0] color;
     assign color = ~visible      ? BLACK     :
-                   ~in_window    ? BORDER    :
+                   ~in_window    ? borderColor    :
                    (line < BARS) ? bar_color :
                    dark_cell     ? DARK      : LIGHT;
 

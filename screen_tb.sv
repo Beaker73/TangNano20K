@@ -35,6 +35,7 @@ module screen_tb;
         .x       (x),
         .y       (y),
         .visible (visible),
+        .borderColor (24'h3A4FA0),
         .red     (red),
         .green   (green),
         .blue    (blue)

@@ -10,6 +10,7 @@
 // Chapter 5, on the board: the test pattern from chapter 4, on a real monitor.
 module screen (
     input  wire       clk,          // the board's 27 MHz clock
+    input  [23:0]     borderColor,
     output wire       tmds_clk_p,   // the four pairs of wires of the HDMI socket:
     output wire       tmds_clk_n,   // one for the pixel clock...
     output wire [2:0] tmds_d_p,     // ...and one for each color: blue, green, red
@@ -49,6 +50,7 @@ module screen (
     pattern picture (
         .x       (x),
         .y       (y),
+        .borderColor (borderColor),
         .visible (visible),
         .red     (red),
         .green   (green),
