@@ -14,7 +14,7 @@ $topFsFile = "$binFolder/top.fs"
 "-------------------------------------------"
 "-- YOSYS                                 --"
 "-------------------------------------------"
-yosys -p "read_verilog $topVerilogFile; synth; synth_gowin -top top -json $topJsonFile"
+yosys -p "read_verilog $topVerilogFile; synth_gowin -top top -json $topJsonFile"
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 "-------------------------------------------"

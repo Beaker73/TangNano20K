@@ -1,4 +1,5 @@
 `include "rgbled.sv"
+`include "screen.sv"
 
 module top(
     input wire btn1,
@@ -6,6 +7,12 @@ module top(
     input wire clk,
     output wire [5:0] leds,
     output wire ws2812,
+
+    // HDMI
+    output wire       tmds_clk_p,
+    output wire       tmds_clk_n,
+    output wire [2:0] tmds_data_p,
+    output wire [2:0] tmds_data_n
 );
 
 
@@ -84,6 +91,14 @@ module top(
         .WS2812(ws2812),
         .rgb(color),
         .cs(pulse)
+    );
+
+    screen screen_inst(
+        .clk(clk),
+        .tmds_clk_p(tmds_clk_p),
+        .tmds_clk_n(tmds_clk_n),
+        .tmds_d_p(tmds_data_p),
+        .tmds_d_n(tmds_data_n)
     );
 
 endmodule /* top */

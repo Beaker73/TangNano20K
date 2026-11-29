@@ -12,6 +12,7 @@ $binFolder = "bin"
 # find all test benches and run them all until one fails
 Get-ChildItem -Path . -Filter "*_tb.sv" | ForEach-Object {
     $tbFile = $_.FullName
+    "-------------------------------------------"
     "-- TEST $_"
     "-------------------------------------------"
     iverilog -o "$binFolder/testbench.out" $tbFile
