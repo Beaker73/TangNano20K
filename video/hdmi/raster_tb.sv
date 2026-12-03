@@ -1,3 +1,5 @@
+`default_nettype none
+
 `include "raster.sv"
 
 // Chapter 4, test bench for raster.v. It does not look at a picture: it counts.

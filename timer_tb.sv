@@ -1,3 +1,5 @@
+`default_nettype none
+
 `include "timer.sv"
 
 // Chapter 3, test bench for timer.v: with PERIOD set to 5, the pulse must

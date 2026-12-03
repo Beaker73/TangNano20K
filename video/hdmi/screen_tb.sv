@@ -1,3 +1,5 @@
+`default_nettype none
+
 `include "raster.sv"
 `include "pattern.sv"
 `include "tmds.sv"

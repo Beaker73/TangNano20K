@@ -1,3 +1,5 @@
+`default_nettype none
+
 `include "pattern.sv"
 
 // Chapter 4, test bench for pattern.v: a few places on the screen

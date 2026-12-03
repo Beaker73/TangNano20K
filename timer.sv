@@ -1,3 +1,5 @@
+`default_nettype none
+
 `ifndef TIMER_SV
 `define TIMER_SV
 

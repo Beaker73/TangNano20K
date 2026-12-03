@@ -1,3 +1,5 @@
+`default_nettype none
+
 `ifndef RGBLED_SV
 `define RGBLED_SV
 
@@ -5,7 +7,6 @@ module rgbled(
     input clk, // 27 mhz
     input rst, // reset signal, sends #000000 to the LED
     input [23:0] rgb, // RGB color input
-    input cs, // chip select signal
     output reg WS2812
 );  
 
@@ -34,6 +35,7 @@ reg [1:0] state = 0;
 // we will shift data to to MSB (<< 1) as we send each bit
 // so bit 23 holds always the data we are sending
 reg [23:0] data; // data to send
+reg [23:0] display_rgb = 0; // the color currently being displayed on the LED
 
 // the number of bits left to send
 reg [4:0] bits_left;
@@ -53,9 +55,10 @@ always @(posedge clk) begin
         counter <= 0;
     end
 
-    if (state == STATE_NONE && cs) begin
+    if (state == STATE_NONE && rgb != display_rgb) begin
         // convert RGB to GRB and but in data buffer
         data <= { rgb[15:8], rgb[23:16], rgb[7:0] };
+        display_rgb <= rgb; // update the color currently being displayed
         bits_left <= 24; // initialize bits left to send
         state <= STATE_SEND_HIGH;
         counter <= 0;

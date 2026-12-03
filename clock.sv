@@ -1,47 +1,70 @@
+`default_nettype none
+
 `ifndef CLOCK_SV
 `define CLOCK_SV
 
-// 4.5 Mhz because 27 divides 4.5 exactly
-// and 4.5 would be a speed that 8-bit computes in the 80s could handle.
+`include "clock_pll.sv"
+
+// 5.3 Mhz because 21.2 divided by 4 is 5.3
+// and 5.3 would be a speed that 8-bit computers in the 80s could handle.
 
 module clock(
-    input wire base_clk,  // 27Mhz input clock
-    output wire clk_cpu,  // 4.5Mhz CPU output clock
-    output wire clk_vdp,  // 4.5Mhz VDP output clock interleaved with CPU clock
-    output wire clk_shared // 9Mhz shared clock for things used by both CPU and VDP
+    
+    input  wire clk_core,       //  27.0 Mhz input clock
+    input  wire ext_reset,      //  external reset signal
+
+    output wire clk_pixel,      //  21.2 Mhz pixel clock
+    output wire clk_pixelData,  // 106.0 Mhz pixel data clock (5 x Pixel for HDMI bit output)
+    output wire cs_cpu,         //   5.3 Mhz CPU clock (as chip select, inverted VDP cs)
+    output wire cs_vdp,         //   5.3 Mhz VDP clock (as chip select)
+    output wire cs_aud,         //   5.3 Mhz Audio clock (as chip select)
+    output wire cs_blt,         //   5.3 Mhz Blitter clock (as chip select)
+    
+    output wire reset           // reset signal derived from PLL lock and external reset
+
 );
 
     parameter BASE_CLK_FREQ = 27_000_000;  // 27Mhz base clock frequency
-    parameter CLK_TICKS = BASE_CLK_FREQ / 4_500_000;  // Number of base clock ticks per CPU clock cycle (6)
-    parameter CLK_SHARED_TICKS = BASE_CLK_FREQ / 9_000_000;  // Number of base clock ticks per shared clock cycle (3)
 
-    reg [2:0] counter = 0;  // 3-bit counter for clock division
+    // use PLL to generate the HDMI pixel clock for 640x480 resolution
+    wire locked;
+    pll pixelClocks (
+        .clk       (clk_core),
+        .pixel_clk (clk_pixel),
+        .fast_clk  (clk_pixelData),
+        .locked    (locked)
+    );
 
-    reg cpu = 0;    // start CPU low
-    reg vdp = 1;    // start VDP high
-    reg shared = 1; // start shared clock high
+    // reset when either external reset, or when PLL is not locked yet.
+    assign reset = ext_reset | ~locked;
+
+    // now we derive a vdp and cpu clock
+    // they will be 1/4th of the pixel clock frequency
+    // but they will interleave. So when one is high, the other is low.
+
+    reg [1:0] ticks = 0;
     
-    always @(posedge base_clk) begin
-        counter <= counter + 1;
+    reg cs_vdp_reg;
+    reg cs_cpu_reg;
+    reg cs_aud_reg;
+    reg cs_blt_reg;
 
-        // 6 cycles for CPU and VDP clocks
-        if(counter == CLK_TICKS - 1) begin
-            counter <= 0;
-            cpu <= ~cpu;
-            vdp <= ~vdp;
-        end
+    always @(posedge clk_pixel) begin
 
-        // 3 cycles for shared clock, double the rate of CPU and VDP clocks
-        // thus, the shared clock toggles on cpu and on vdp edges
-        if(counter == CLK_SHARED_TICKS - 1 || counter == CLK_TICKS - 1) begin
-            shared <= ~shared;
-        end
+        // tick the counter every pixel pos clock edge
+        ticks <= ticks + 1; // auto wrap every 4 ticks
 
-    end
+        // generate chip select pulses for CPU and VDP based on tick count
+        cs_cpu_reg <= (ticks == 0);
+        cs_aud_reg <= (ticks == 1);
+        cs_vdp_reg <= (ticks == 2);
+        cs_blt_reg <= (ticks == 3);
+    end;
 
-    assign clk_cpu = cpu;
-    assign clk_vdp = vdp;
-    assign clk_shared = shared;
+    assign cs_vdp = cs_vdp_reg;
+    assign cs_cpu = cs_cpu_reg;
+    assign cs_aud = cs_aud_reg;
+    assign cs_blt = cs_blt_reg;
 
 endmodule
 

@@ -1,3 +1,5 @@
+`default_nettype none
+
 `ifndef PLL_SV
 `define PLL_SV
 

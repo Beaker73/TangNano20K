@@ -1,5 +1,8 @@
+`default_nettype none
+
 `ifndef PATTERN_SV
 `define PATTERN_SV
+
 
 // Chapter 4: the test pattern. It gives a color to every position of the raster.
 // It lays the picture out the way our computer will: a window of 640 x 400 with

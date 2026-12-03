@@ -1,3 +1,5 @@
+`default_nettype none
+
 `ifndef TMDS_SV
 `define TMDS_SV
 

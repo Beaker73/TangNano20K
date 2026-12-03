@@ -1,3 +1,5 @@
+`default_nettype none
+
 `include "tmds.sv"
 
 // Chapter 5, test bench for tmds.v. It plays the part of the monitor: it takes

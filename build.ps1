@@ -1,3 +1,7 @@
+param(
+    [switch]$quick
+)
+
 Push-Location
 Set-Location S:\Tools\oss-cad-suite
 .\environment.ps1
@@ -6,7 +10,8 @@ Pop-Location
 $topVerilogFile = "top.sv";
 $portConstraintsFile = "ports.cst"
 
-$binFolder = "bin"
+$binFolder = "bin"  
+$binFolder = Resolve-Path $binFolder
 $topJsonFile = "$binFolder/top.json"
 $topPnrJsonFile = "$binFolder/top_pnr.json"
 $topFsFile = "$binFolder/top.fs"
@@ -21,15 +26,20 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 "-- TEST BENCHES                          --"
 "-------------------------------------------"
 
-# find all test benches and run them all until one fails
-Get-ChildItem -Path . -Filter "*_tb.sv" | ForEach-Object {
-    $tbFile = $_.FullName
-    "-- TEST $_"
-    "-------------------------------------------"
-    iverilog -o "$binFolder/testbench.out" $tbFile
-    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-    vvp "$binFolder/testbench.out"
-    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+if (-not $quick) {
+    # find all test benches and run them all until one fails
+    Get-ChildItem -Path . -Filter "*_tb.sv" -Recurse | ForEach-Object {
+        $tbFile = $_.FullName
+        "-- TEST $_"
+        "-------------------------------------------"
+        Push-Location
+        Set-Location $_.DirectoryName
+        iverilog -o "$binFolder/testbench.out" $tbFile
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        vvp "$binFolder/testbench.out"
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        Pop-Location
+    }
 }
 
 "-------------------------------------------"

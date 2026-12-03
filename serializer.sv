@@ -1,3 +1,5 @@
+`default_nettype none
+
 `ifndef SERIALIZER_SV
 `define SERIALIZER_SV
 

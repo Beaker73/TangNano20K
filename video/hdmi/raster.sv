@@ -1,3 +1,5 @@
+`default_nettype none
+
 `ifndef RASTER_SV
 `define RASTER_SV
 

@@ -1,3 +1,5 @@
+`default_nettype none
+
 `include "rgbled.sv"
 
 module rgbled_tb;
@@ -12,7 +14,6 @@ module rgbled_tb;
         .clk(clk),
         .rst(rst),
         .rgb(rgb),
-        .cs(cs),
         .WS2812(WS2812)
     );
 
@@ -24,14 +25,11 @@ module rgbled_tb;
     initial begin
 
         $dumpfile("rgbled_tb.vcd");
-        $dumpvars(0, rgbled_tb.clk, rgbled_tb.rgb, rgbled_tb.cs, rgbled_tb.WS2812, dut.state, dut.counter, dut.data, dut.bits_left);
+        $dumpvars(0, rgbled_tb.clk, rgbled_tb.rgb, rgbled_tb.WS2812, dut.state, dut.counter, dut.data, dut.bits_left);
 
         cs = 0;
         rgb = 24'haaaaaa; // Red color
         #10;
-        cs = 1;
-        #10;
-        cs = 0;
 
         #(34 * 24 * 2); // Wait for the duration of the RGB data transmission
         #100; // Small delay before finishing the simulation
