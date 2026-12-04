@@ -32,13 +32,18 @@ module vdp(
 );
 
     // highres raster for HDMI output
+    wire [9:0] x_predelayed;
+    wire [9:0] y_predelayed;
+    wire visible_predelayed;
+    wire hsync_predelayed;
+    wire vsync_predelayed;
     raster raster(
         .clk(clk),  // pass 21.2 Mhz pixel clock
-        .x(x),
-        .y(y),
-        .hsync(hsync),
-        .vsync(vsync),
-        .visible(visible)
+        .x(x_predelayed),
+        .y(y_predelayed),
+        .hsync(hsync_predelayed),
+        .vsync(vsync_predelayed),
+        .visible(visible_predelayed)
     );
 
     // lowres raster for VDP input and conversion to highres HDMI output
@@ -52,9 +57,11 @@ module vdp(
 
         // highres input
         .clk(clk),
-        .x(x),
-        .y(y),
-        .visible(visible),
+        .x(x_predelayed),
+        .y(y_predelayed),
+        .visible(visible_predelayed),
+        .hsync(hsync_predelayed),
+        .vsync(vsync_predelayed),
 
         // lowres output
         .cs_vdp(cs_vdp),
@@ -66,6 +73,11 @@ module vdp(
         .low_rgb(low_x),
         
         // highres output
+        .x_delayed(x),
+        .y_delayed(y),
+        .visible_delayed(visible),
+        .hsync_delayed(hsync),
+        .vsync_delayed(vsync),
         .rgb(rgb)
     );
 

@@ -19,7 +19,7 @@ $topFsFile = "$binFolder/top.fs"
 "-------------------------------------------"
 "-- YOSYS                                 --"
 "-------------------------------------------"
-yosys -p "read_verilog $topVerilogFile; synth_gowin -top top -json $topJsonFile"
+yosys -p "read_verilog -sv $topVerilogFile; synth_gowin -top top -json $topJsonFile"
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 "-------------------------------------------"
@@ -34,7 +34,7 @@ if (-not $quick) {
         "-------------------------------------------"
         Push-Location
         Set-Location $_.DirectoryName
-        iverilog -o "$binFolder/testbench.out" $tbFile
+        iverilog -o "$binFolder/testbench.out" -g2012 $tbFile
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         vvp "$binFolder/testbench.out"
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

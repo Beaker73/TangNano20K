@@ -24,8 +24,10 @@ Get-ChildItem -Path . -Filter "*_tb.sv" -Recurse | ForEach-Object {
     "-------------------------------------------"
     Push-Location
     Set-Location $_.DirectoryName
-    iverilog -o "$binFolder/testbench.out" $tbFile
+    "-- IVerilog"
+    iverilog -o "$binFolder/testbench.out" -g2012 $tbFile
     if ($LASTEXITCODE -ne 0) { Pop-Location; exit $LASTEXITCODE }
+    "-- VVP"
     vvp "$binFolder/testbench.out"
     if ($LASTEXITCODE -ne 0) { Pop-Location; exit $LASTEXITCODE }
     Pop-Location
