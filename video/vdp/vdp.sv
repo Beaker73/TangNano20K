@@ -50,6 +50,7 @@ module vdp(
     wire [8:0] low_x;
     wire [8:0] low_y;
     wire visible_low;
+    reg [7:0] low_rgb;
     lowres_raster lowres_raster(
 
         // settings
@@ -70,7 +71,7 @@ module vdp(
         .visible_low(visible_low),
 
         // lowres input
-        .low_rgb(low_x),
+        .low_rgb(low_rgb),
         
         // highres output
         .x_delayed(x),
@@ -80,6 +81,15 @@ module vdp(
         .vsync_delayed(vsync),
         .rgb(rgb)
     );
+
+    always @(posedge cs_vdp) begin: color
+        if(low_y < 20 || low_y >= 220 )
+            low_rgb <= 8'b0000101;
+        else if(low_x < 32 || low_x >= 256 + 32)
+            low_rgb <= 8'b0000101;
+        else
+            low_rgb <= low_x - 32;
+    end
 
 
 endmodule
